@@ -1,0 +1,11 @@
+name = "timemark-k7m2-api"
+main = "worker/index.js"
+compatibility_date = "2025-04-01"
+
+[[durable_objects.bindings]]
+name = "ACCESS_STORE"
+class_name = "AccessStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AccessStore"]

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0C0E" />
+  <title>لوحة التحكم — ختم Timemark</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0C0E'/%3E%3Crect x='9' y='9' width='3' height='14' fill='%23E7B44E'/%3E%3Crect x='15' y='11' width='9' height='3' fill='%23fff'/%3E%3Crect x='15' y='18' width='7' height='3' fill='%23fff'/%3E%3C/svg%3E" />
+  <script src="./config.js?v=4"></script>
+  <style>
+    @font-face{font-family:Cairo;src:url(./fonts/Cairo-arabic.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08E3-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011}
+    @font-face{font-family:Cairo;src:url(./fonts/Cairo-latin.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Cairo,system-ui,sans-serif;color:#e9eaee;background:radial-gradient(900px 520px at 85% -10%,rgba(231,180,78,.15),transparent 60%),radial-gradient(700px 440px at 10% 100%,rgba(34,158,217,.08),transparent 65%),#0b0c0e;-webkit-font-smoothing:antialiased}
+    .wrap{max-width:780px;margin:0 auto;padding:18px 14px 48px}
+    .header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-icon{width:38px;height:38px;border-radius:12px;border:1px solid rgba(231,180,78,.32);background:rgba(231,180,78,.1);display:grid;place-items:center;flex-shrink:0}
+    .brand h1{margin:0;font-size:16px;font-weight:800;color:#fff;line-height:1.2}
+    .brand p{margin:2px 0 0;font-size:11.5px;color:rgba(255,255,255,.45)}
+    .card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px;margin-bottom:14px;backdrop-filter:blur(10px)}
+    .card-title{margin:0 0 12px;font-size:14.5px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .label{display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.65);margin:0 0 6px}
+    .input{width:100%;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:#fff;padding:10px 12px;font-family:inherit;font-size:13.5px;outline:none;transition:border-color .15s}
+    .input:focus{border-color:rgba(231,180,78,.7)}
+    .ltr{direction:ltr;text-align:left}
+    .row{display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:600px){.row-2{grid-template-columns:1fr 1fr}}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;border:1px solid transparent;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;text-decoration:none}
+    .btn-gold{background:linear-gradient(135deg,#f0c067,#d9a63c);color:#0b0c0e}
+    .btn-gold:hover{filter:brightness(1.07)}
+    .btn-ghost{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#e9eaee}
+    .btn-ghost:hover{border-color:rgba(231,180,78,.45);background:rgba(231,180,78,.08)}
+    .btn-danger{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fca5a5}
+    .btn-danger:hover{background:rgba(239,68,68,.22)}
+    .btn-sm{padding:6px 10px;font-size:12px;border-radius:9px}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .mode-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .mode-btn{padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:rgba(255,255,255,.72);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
+    .mode-btn.active-locked{border-color:rgba(239,68,68,.65);background:rgba(239,68,68,.16);color:#fecaca}
+    .mode-btn.active-once{border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.18);color:#fde68a}
+    .mode-btn.active-unlimited{border-color:rgba(34,197,94,.65);background:rgba(34,197,94,.16);color:#bbf7d0}
+    .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800}
+    .pill-locked{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.4);color:#fca5a5}
+    .pill-once{background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45);color:#fcd34d}
+    .pill-unlimited{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#86efac}
+    .pill-dev{background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#7dd3fc}
+    .user-card{border-radius:14px;border:1px solid rgba(255,255,255,.09);background:rgba(0,0,0,.28);padding:13px;margin-bottom:10px}
+    .user-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .user-name{font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .user-addr{font-size:12.5px;color:rgba(255,255,255,.72);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:7px 10px;margin-bottom:9px;direction:ltr;text-align:left;word-break:break-word}
+    .user-meta{font-size:11px;color:rgba(255,255,255,.42);margin-bottom:9px;display:flex;gap:12px;flex-wrap:wrap}
+    .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+    .alert{border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-bottom:12px}
+    .alert-err{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.38);color:#fecaca}
+    .alert-ok{background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.38);color:#bbf7d0}
+    .alert-warn{background:rgba(231,180,78,.13);border:1px solid rgba(231,180,78,.38);color:#fde68a}
+    .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.8);cursor:pointer;margin-top:8px}
+    .check input{width:16px;height:16px;accent-color:#e7b44e}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .tab{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.03);color:rgba(255,255,255,.65);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+    .tab.active{border-color:rgba(231,180,78,.65);background:rgba(231,180,78,.15);color:#f0c067}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#181a20;border:1px solid rgba(231,180,78,.55);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:99;display:none}
+    .hidden{display:none!important}
+    .share-box{background:rgba(231,180,78,.09);border:1px solid rgba(231,180,78,.4);border-radius:12px;padding:12px;margin-top:12px}
+    .share-url{direction:ltr;text-align:left;font-family:monospace;font-size:12px;color:#fde68a;word-break:break-all;background:rgba(0,0,0,.35);padding:8px 10px;border-radius:8px;margin:8px 0}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:90}
+    .modal{width:100%;max-width:440px;background:#13151a;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+    .stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 8px;text-align:center}
+    .stat b{display:block;font-size:18px;color:#fff}
+    .stat span{font-size:11px;color:rgba(255,255,255,.5)}
+    @media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="3" height="16" rx="1" fill="#E7B44E"/>
+            <rect x="9" y="6" width="12" height="3" rx="1" fill="#fff"/>
+            <rect x="9" y="15" width="9" height="3" rx="1" fill="#fff" opacity=".75"/>
+          </svg>
+        </div>
+        <div>
+          <h1>لوحة التحكم — ختم Timemark</h1>
+          <p>إدارة الروابط الشخصية وصلاحيات تغيير العنوان</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a href="./" class="btn btn-ghost btn-sm">فتح الموقع</a>
+        <button id="logoutBtn" class="btn btn-danger btn-sm hidden">خروج</button>
+      </div>
+    </header>
+
+    <!-- API Connection Card -->
+    <div id="apiCard" class="card">
+      <div class="card-title">
+        <span>⚡ ربط سيرفر التحكم (Cloudflare Worker)</span>
+      </div>
+      <div id="apiWarn" class="alert alert-warn hidden">
+        لم يتم ضبط رابط السيرفر بعد. الصق رابط Cloudflare Worker الخاص بك (ينتهي بـ <code>.workers.dev</code>) ثم اضغط اتصال.
+      </div>
+      <label class="label" for="apiUrlInput">رابط السيرفر (Worker URL)</label>
+      <div style="display:flex;gap:8px">
+        <input id="apiUrlInput" class="input ltr" placeholder="https://timemark-k7m2-api.xxxx.workers.dev" />
+        <button id="connectApiBtn" class="btn btn-gold" style="flex-shrink:0">اتصال</button>
+      </div>
+    </div>
+
+    <!-- Auth Card (Setup / Login) -->
+    <div id="authCard" class="card hidden">
+      <div class="card-title"><span id="authTitle">تسجيل الدخول للوحة التحكم</span></div>
+      <div id="authMsg" class="alert hidden"></div>
+      <label class="label" for="adminPass" id="authPassLabel">كلمة مرور الإدارة</label>
+      <input id="adminPass" type="password" class="input ltr" placeholder="أدخل كلمة المرور..." />
+      <div id="confirmWrap" class="hidden" style="margin-top:10px">
+        <label class="label" for="adminPassConfirm">تأكيد كلمة المرور</label>
+        <input id="adminPassConfirm" type="password" class="input ltr" placeholder="أعد كتابة كلمة المرور..." />
+      </div>
+      <button id="authSubmitBtn" class="btn btn-gold" style="width:100%;margin-top:12px">دخول</button>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dash" class="hidden">
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span>إجمالي الروابط</span></div>
+        <div class="stat"><b id="stLocked" style="color:#fca5a5">0</b><span>مقفول</span></div>
+        <div class="stat"><b id="stOnce" style="color:#fcd34d">0</b><span>مرة واحدة</span></div>
+        <div class="stat"><b id="stUnlimited" style="color:#86efac">0</b><span>مفتوح دائم</span></div>
+      </div>
+
+      <!-- Create Link Card -->
+      <div class="card">
+        <div class="card-title"><span>➕ إنشاء رابط جديد لشخص</span></div>
+        <div class="row row-2">
+          <div>
+            <label class="label" for="newName">اسم الشخص (يظهر فوق مقابل ختم Timemark)</label>
+            <input id="newName" class="input" placeholder="مثال: أحمد / أبو علي" maxlength="60" />
+          </div>
+          <div>
+            <label class="label" for="newCode">كود مخصص (اختياري — يُولَّد تلقائياً)</label>
+            <input id="newCode" class="input ltr" placeholder="مثال: ahmed" maxlength="24" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label class="label" for="newAddr">العنوان الافتراضي لهذا الشخص</label>
+          <input id="newAddr" class="input ltr" placeholder="Von-der-Tann-Straße 31, 90439 Nürnberg" maxlength="200" />
+        </div>
+        <div style="margin-top:10px">
+          <label class="label">صلاحية تغيير العنوان</label>
+          <div class="mode-group" id="newModeGroup">
+            <button type="button" class="mode-btn active-locked" data-mode="locked">🔒 مقفول</button>
+            <button type="button" class="mode-btn" data-mode="once">1️⃣ مرة واحدة</button>
+            <button type="button" class="mode-btn" data-mode="unlimited">🔓 مفتوح دائم</button>
+          </div>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="newBindDevice" />
+          <span>قفل الرابط على أول جهاز يفتحه فقط (يمنع مشاركة الرابط مع غيره)</span>
+        </label>
+        <button id="createLinkBtn" class="btn btn-gold" style="width:100%;margin-top:12px">إنشاء الرابط الشخصي</button>
+
+        <div id="createdBox" class="share-box hidden">
+          <div style="font-size:13px;font-weight:800;color:#fff">✅ تم إنشاء الرابط لـ <span id="createdName"></span></div>
+          <div id="createdUrl" class="share-url"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="copyCreatedBtn" class="btn btn-gold btn-sm">📋 نسخ الرابط</button>
+            <a id="openCreatedBtn" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">👁 معاينة الرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Links List -->
+      <div class="card">
+        <div class="card-title">
+          <span>👥 الأشخاص والروابط</span>
+          <button id="refreshBtn" class="btn btn-ghost btn-sm">🔄 تحديث</button>
+        </div>
+        <input id="searchInput" class="input" placeholder="ابحث بالاسم أو الكود أو العنوان..." style="margin-bottom:10px" />
+        <div class="tabs" id="filterTabs">
+          <button class="tab active" data-filter="all">الكل</button>
+          <button class="tab" data-filter="locked">🔒 مقفول</button>
+          <button class="tab" data-filter="once">1️⃣ مرة واحدة</button>
+          <button class="tab" data-filter="unlimited">🔓 مفتوح دائم</button>
+        </div>
+        <div id="linksList"></div>
+      </div>
+
+      <!-- Global Default Address -->
+      <div class="card">
+        <div class="card-title"><span>⚙️ العنوان الافتراضي للرابط العام (بدون كود)</span></div>
+        <div style="display:flex;gap:8px">
+          <input id="defaultAddrInput" class="input ltr" />
+          <button id="saveDefaultAddrBtn" class="btn btn-ghost" style="flex-shrink:0">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title"><span>✏️ تعديل بيانات الشخص</span></div>
+      <input type="hidden" id="editCode" />
+      <label class="label" for="editName">الاسم</label>
+      <input id="editName" class="input" maxlength="60" />
+      <label class="label" for="editAddr" style="margin-top:10px">العنوان</label>
+      <input id="editAddr" class="input ltr" maxlength="200" />
+      <label class="check">
+        <input type="checkbox" id="editBindDevice" />
+        <span>قفل الرابط على جهاز واحد</span>
+      </label>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button id="saveEditBtn" class="btn btn-gold" style="flex:1">حفظ التغييرات</button>
+        <button id="cancelEditBtn" class="btn btn-ghost">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_API = "tm_admin_api_url";
+    const STORAGE_TOKEN = "tm_admin_token";
+
+    let apiUrl = (window.TIMEMARK_API_URL || localStorage.getItem(STORAGE_API) || "").replace(/\/+$/, "");
+    let token = localStorage.getItem(STORAGE_TOKEN) || "";
+    let initialized = true;
+    let newMode = "locked";
+    let filterMode = "all";
+    let allLinks = [];
+    let defaultAddress = "Von-der-Tann-Straße 31, 90439 Nürnberg";
+
+    const siteBase = (() => {
+      const u = new URL("./", window.location.href);
+      return u.href;
+    })();
+
+    function linkUrl(code) {
+      return `${siteBase}?k=${encodeURIComponent(code)}`;
+    }
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { t.style.display = "none"; }, 2400);
+    }
+
+    async function copyText(txt) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast("تم نسخ الرابط ✅");
+      } catch {
+        prompt("انسخ الرابط:", txt);
+      }
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(`${apiUrl}${path}`, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `HTTP ${res.status}`);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
+      return data;
+    }
+
+    function showAuthMsg(text, isErr = true) {
+      const el = $("authMsg");
+      el.textContent = text;
+      el.className = `alert ${isErr ? "alert-err" : "alert-ok"}`;
+      el.classList.remove("hidden");
+    }
+
+    async function checkApi() {
+      if (!apiUrl) {
+        $("apiWarn").classList.remove("hidden");
+        $("authCard").classList.add("hidden");
+        $("dash").classList.add("hidden");
+        return;
+      }
+      $("apiWarn").classList.add("hidden");
+      $("apiUrlInput").value = apiUrl;
+      try {
+        const st = await api("/api/admin/status", { headers: {} });
+        initialized = !!st.initialized;
+        if (window.TIMEMARK_API_URL) $("apiCard").classList.add("hidden");
+        if (token && initialized) {
+          try {
+            await loadDashboard();
+            return;
+          } catch (e) {
+            if (e.status === 401) {
+              token = "";
+              localStorage.removeItem(STORAGE_TOKEN);
+            } else throw e;
+          }
+        }
+        showAuthScreen();
+      } catch (e) {
+        $("apiCard").classList.remove("hidden");
+        $("authCard").classList.add("hidden");
+        $("dash").classList.add("hidden");
+        $("apiWarn").textContent = "تعذر الاتصال بالسيرفر — تأكد من صحة رابط Cloudflare Worker.";
+        $("apiWarn").className = "alert alert-err";
+        $("apiWarn").classList.remove("hidden");
+      }
+    }
+
+    function showAuthScreen() {
+      $("dash").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("authCard").classList.remove("hidden");
+      $("authMsg").classList.add("hidden");
+      if (!initialized) {
+        $("authTitle").textContent = "🔐 إعداد كلمة مرور الإدارة (أول مرة)";
+        $("authPassLabel").textContent = "اختر كلمة مرور سرّية للوحة التحكم (4 أحرف فأكثر)";
+        $("confirmWrap").classList.remove("hidden");
+        $("authSubmitBtn").textContent = "حفظ كلمة المرور والدخول";
+      } else {
+        $("authTitle").textContent = "🔐 تسجيل الدخول للوحة التحكم";
+        $("authPassLabel").textContent = "كلمة مرور الإدارة";
+        $("confirmWrap").classList.add("hidden");
+        $("authSubmitBtn").textContent = "دخول";
+      }
+    }
+
+    async function loadDashboard() {
+      const data = await api("/api/admin/links");
+      allLinks = data.links || [];
+      defaultAddress = data.defaultAddress || defaultAddress;
+      $("defaultAddrInput").value = defaultAddress;
+      if (!$("newAddr").value) $("newAddr").value = defaultAddress;
+      $("authCard").classList.add("hidden");
+      $("dash").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      renderLinks();
+    }
+
+    function modeBadge(mode) {
+      if (mode === "unlimited") return `<span class="pill pill-unlimited">🔓 مفتوح دائم</span>`;
+      if (mode === "once") return `<span class="pill pill-once">1️⃣ مرة واحدة</span>`;
+      return `<span class="pill pill-locked">🔒 مقفول</span>`;
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderLinks() {
+      $("stTotal").textContent = allLinks.length;
+      $("stLocked").textContent = allLinks.filter((x) => x.mode === "locked").length;
+      $("stOnce").textContent = allLinks.filter((x) => x.mode === "once").length;
+      $("stUnlimited").textContent = allLinks.filter((x) => x.mode === "unlimited").length;
+
+      const q = $("searchInput").value.trim().toLowerCase();
+      const filtered = allLinks.filter((item) => {
+        if (filterMode !== "all" && item.mode !== filterMode) return false;
+        if (!q) return true;
+        return (
+          item.name.toLowerCase().includes(q) ||
+          item.code.toLowerCase().includes(q) ||
+          item.address.toLowerCase().includes(q)
+        );
+      });
+
+      const list = $("linksList");
+      if (!filtered.length) {
+        list.innerHTML = `<div style="text-align:center;padding:24px;color:rgba(255,255,255,.4);font-size:13px">لا توجد روابط مطابقة</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((item) => {
+        const lastSeen = item.lastSeenAt ? new Date(item.lastSeenAt).toLocaleString("ar-IQ", { dateStyle: "short", timeStyle: "short" }) : "لم يفتحه بعد";
+        const devPill = item.bindDevice
+          ? `<span class="pill pill-dev">${item.hasDevice ? "📱 مربوط بجهاز" : "📱 بانتظار أول جهاز"}</span>`
+          : "";
+        return `
+          <div class="user-card" data-code="${esc(item.code)}">
+            <div class="user-top">
+              <div class="user-name">
+                <span>${esc(item.name)}</span>
+                ${modeBadge(item.mode)}
+                ${devPill}
+              </div>
+              <code style="font-size:11.5px;color:#e7b44e;background:rgba(231,180,78,.1);padding:2px 7px;border-radius:6px">?k=${esc(item.code)}</code>
+            </div>
+            <div class="user-addr">${esc(item.address)}</div>
+            <div class="user-meta">
+              <span>مرات التعديل: <b>${item.editCount}</b></span>
+              <span>آخر فتح: ${esc(lastSeen)}</span>
+            </div>
+            <div class="mode-group">
+              <button class="mode-btn ${item.mode === "locked" ? "active-locked" : ""}" onclick="setMode('${esc(item.code)}','locked')">🔒 مقفول</button>
+              <button class="mode-btn ${item.mode === "once" ? "active-once" : ""}" onclick="setMode('${esc(item.code)}','once')">1️⃣ مرة واحدة</button>
+              <button class="mode-btn ${item.mode === "unlimited" ? "active-unlimited" : ""}" onclick="setMode('${esc(item.code)}','unlimited')">🔓 مفتوح دائم</button>
+            </div>
+            <div class="actions">
+              <button class="btn btn-gold btn-sm" onclick="copyText('${esc(linkUrl(item.code))}')">📋 نسخ الرابط</button>
+              <a class="btn btn-ghost btn-sm" href="${esc(linkUrl(item.code))}" target="_blank" rel="noopener">👁 فتح</a>
+              <button class="btn btn-ghost btn-sm" onclick="openEdit('${esc(item.code)}')">✏️ تعديل</button>
+              ${item.bindDevice && item.hasDevice ? `<button class="btn btn-ghost btn-sm" onclick="resetDevice('${esc(item.code)}')">🔓 فك قفل الجهاز</button>` : ""}
+              <button class="btn btn-danger btn-sm" onclick="deleteLink('${esc(item.code)}','${esc(item.name)}')">🗑 حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.copyText = copyText;
+
+    window.setMode = async (code, mode) => {
+      try {
+        const res = await api(`/api/admin/links/${encodeURIComponent(code)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ mode }),
+        });
+        allLinks = allLinks.map((x) => (x.code === code ? res.link : x));
+        renderLinks();
+        const label = mode === "locked" ? "تم القفل 🔒" : mode === "once" ? "تم الفتح لمرة واحدة 1️⃣" : "تم الفتح الدائم 🔓";
+        toast(label);
+      } catch (e) {
+        toast("خطأ في التحديث");
+      }
+    };
+
+    window.resetDevice = async (code) => {
+      try {
+        const res = await api(`/api/admin/links/${encodeURIComponent(code)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ resetDevice: true }),
+        });
+        allLinks = allLinks.map((x) => (x.code === code ? res.link : x));
+        renderLinks();
+        toast("تم فك قفل الجهاز ✅");
+      } catch {
+        toast("تعذر فك قفل الجهاز");
+      }
+    };
+
+    window.openEdit = (code) => {
+      const item = allLinks.find((x) => x.code === code);
+      if (!item) return;
+      $("editCode").value = item.code;
+      $("editName").value = item.name;
+      $("editAddr").value = item.address;
+      $("editBindDevice").checked = !!item.bindDevice;
+      $("editModal").classList.remove("hidden");
+    };
+
+    window.deleteLink = async (code, name) => {
+      if (!confirm(`هل تريد حذف رابط "${name}" نهائياً؟`)) return;
+      try {
+        await api(`/api/admin/links/${encodeURIComponent(code)}`, { method: "DELETE" });
+        allLinks = allLinks.filter((x) => x.code !== code);
+        renderLinks();
+        toast("تم حذف الرابط 🗑");
+      } catch {
+        toast("تعذر الحذف");
+      }
+    };
+
+    $("connectApiBtn").onclick = () => {
+      apiUrl = $("apiUrlInput").value.trim().replace(/\/+$/, "");
+      if (!apiUrl) return;
+      localStorage.setItem(STORAGE_API, apiUrl);
+      checkApi();
+    };
+
+    $("authSubmitBtn").onclick = async () => {
+      const password = $("adminPass").value.trim();
+      if (password.length < 4) return showAuthMsg("كلمة المرور يجب أن تكون 4 أحرف على الأقل");
+      if (!initialized) {
+        const c = $("adminPassConfirm").value.trim();
+        if (password !== c) return showAuthMsg("كلمتا المرور غير متطابقتين");
+      }
+      $("authSubmitBtn").disabled = true;
+      try {
+        const res = await api(initialized ? "/api/admin/login" : "/api/admin/setup", {
+          method: "POST",
+          body: JSON.stringify({ password }),
+        });
+        token = res.token;
+        localStorage.setItem(STORAGE_TOKEN, token);
+        $("adminPass").value = "";
+        $("adminPassConfirm").value = "";
+        await loadDashboard();
+        toast("أهلاً بك في لوحة التحكم ✅");
+      } catch (e) {
+        showAuthMsg(e.data?.error === "invalid_password" ? "كلمة المرور غير صحيحة" : "فشل تسجيل الدخول");
+      } finally {
+        $("authSubmitBtn").disabled = false;
+      }
+    };
+
+    $("adminPass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("authSubmitBtn").click(); });
+
+    $("logoutBtn").onclick = () => {
+      token = "";
+      localStorage.removeItem(STORAGE_TOKEN);
+      showAuthScreen();
+    };
+
+    $("newModeGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn) return;
+      newMode = btn.dataset.mode;
+      [...$("newModeGroup").children].forEach((b) => {
+        b.className = "mode-btn" + (b === btn ? ` active-${newMode}` : "");
+      });
+    });
+
+    $("createLinkBtn").onclick = async () => {
+      const name = $("newName").value.trim();
+      const address = $("newAddr").value.trim() || defaultAddress;
+      const code = $("newCode").value.trim();
+      const bindDevice = $("newBindDevice").checked;
+      if (!name) return toast("اكتب اسم الشخص أولاً");
+      $("createLinkBtn").disabled = true;
+      try {
+        const res = await api("/api/admin/links", {
+          method: "POST",
+          body: JSON.stringify({ name, address, mode: newMode, code, bindDevice }),
+        });
+        allLinks.unshift(res.link);
+        renderLinks();
+        const url = linkUrl(res.link.code);
+        $("createdName").textContent = res.link.name;
+        $("createdUrl").textContent = url;
+        $("openCreatedBtn").href = url;
+        $("copyCreatedBtn").onclick = () => copyText(url);
+        $("createdBox").classList.remove("hidden");
+        $("newName").value = "";
+        $("newCode").value = "";
+        toast("تم إنشاء الرابط بنجاح ✅");
+      } catch (e) {
+        toast(e.data?.error === "code_exists" ? "هذا الكود مستخدم مسبقاً، اختر غيره" : "تعذر إنشاء الرابط");
+      } finally {
+        $("createLinkBtn").disabled = false;
+      }
+    };
+
+    $("filterTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".tab");
+      if (!tab) return;
+      filterMode = tab.dataset.filter;
+      [...$("filterTabs").children].forEach((t) => t.classList.toggle("active", t === tab));
+      renderLinks();
+    });
+
+    $("searchInput").addEventListener("input", renderLinks);
+    $("refreshBtn").onclick = async () => {
+      try { await loadDashboard(); toast("تم التحديث 🔄"); } catch { toast("تعذر التحديث"); }
+    };
+
+    $("saveEditBtn").onclick = async () => {
+      const code = $("editCode").value;
+      const name = $("editName").value.trim();
+      const address = $("editAddr").value.trim();
+      const bindDevice = $("editBindDevice").checked;
+      if (!name || !address) return toast("الاسم والعنوان مطلوبان");
+      try {
+        const res = await api(`/api/admin/links/${encodeURIComponent(code)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ name, address, bindDevice }),
+        });
+        allLinks = allLinks.map((x) => (x.code === code ? res.link : x));
+        renderLinks();
+        $("editModal").classList.add("hidden");
+        toast("تم حفظ التعديلات ✅");
+      } catch {
+        toast("تعذر الحفظ");
+      }
+    };
+
+    $("cancelEditBtn").onclick = () => $("editModal").classList.add("hidden");
+
+    $("saveDefaultAddrBtn").onclick = async () => {
+      const address = $("defaultAddrInput").value.trim();
+      if (!address) return;
+      try {
+        const res = await api("/api/admin/default-address", {
+          method: "PUT",
+          body: JSON.stringify({ address }),
+        });
+        defaultAddress = res.defaultAddress;
+        toast("تم تحديث العنوان الافتراضي ✅");
+      } catch {
+        toast("تعذر التحديث");
+      }
+    };
+
+    checkApi();
+  </script>
+</body>
+</html>
